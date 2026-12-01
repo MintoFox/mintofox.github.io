@@ -1,13 +1,3 @@
-"""
-make_thumbs.py - generates thumbnails for the mintofox.net gallery.
-
-Scans photos/, and for every image that doesn't have a matching
-thumbnail in photos/thumbs/, creates one (max 400px wide, JPEG).
-
-Run locally too if you ever want: python scripts/make_thumbs.py
-(one-time deps: pip install Pillow)
-"""
-
 import os
 from PIL import Image
 
@@ -24,7 +14,7 @@ def main():
     for name in sorted(os.listdir(PHOTOS_DIR)):
         src_path = os.path.join(PHOTOS_DIR, name)
         if not os.path.isfile(src_path):
-            continue  # skip directories (like thumbs/)
+            continue
         stem, ext = os.path.splitext(name)
         if ext.lower() not in VALID_EXTS:
             continue
@@ -37,14 +27,14 @@ def main():
 
         if os.path.exists(thumb_path):
             skipped += 1
-            continue  # already have it, don't redo work
+            continue
 
         try:
             with Image.open(src_path) as im:
-                # JPEG can't store transparency - paste onto black-ish bg
+
                 if im.mode in ("RGBA", "LA", "P"):
                     im = im.convert("RGBA")
-                    bg = Image.new("RGBA", im.size, (13, 99, 0, 255))  # minto green :3
+                    bg = Image.new("RGBA", im.size, (13, 99, 0, 255))
                     im = Image.alpha_composite(bg, im).convert("RGB")
                 elif im.mode != "RGB":
                     im = im.convert("RGB")
